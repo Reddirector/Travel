@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — Travel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f6f3ed;
+      color: #171614;
+      line-height: 1.65;
+      margin: 0;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 36px 24px 72px; }
+    a { color: #a63d2b; }
+    h1 { font-family: "Newsreader", Georgia, serif; font-size: 38px; margin: 20px 0 6px; }
+    h2 { font-family: "Newsreader", Georgia, serif; font-size: 22px; margin: 28px 0 8px; }
+    p, li { font-size: 14.5px; color: #36332e; }
+    ul { padding-left: 20px; }
+    .meta { font-size: 13px; color: #656058; margin-bottom: 24px; }
+    .notice {
+      background: #fff;
+      border: 1px solid rgba(23,22,20,0.12);
+      border-left: 4px solid #a63d2b;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      margin-bottom: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a href="index.html">← Back to Travel</a>
+    <h1>Privacy Policy</h1>
+    <div class="meta">Draft effective date: December 25, 2026 · Working codename: <strong>Travel</strong></div>
+
+    <div class="notice">
+      <strong>Pre-launch draft:</strong> Replace the contact email placeholder and verify legal jurisdiction wording before publishing to the Google Play Store or Apple App Store.
+    </div>
+
+    <h2>1. Information We Collect</h2>
+    <ul>
+      <li><strong>Account information:</strong> Basic profile identifier and email address returned by Google Sign-In or Sign in with Apple (via Supabase Auth).</li>
+      <li><strong>User-uploaded content:</strong> Photos, videos, captions, folder titles, descriptions, and optional capture dates uploaded to shared folders.</li>
+      <li><strong>Safety & technical metadata:</strong> SHA-256 content hashes (for duplicate detection), file sizes, invite token hashes (plaintext tokens are never stored), user block lists, and moderation reports.</li>
+    </ul>
+
+    <h2>2. Location / EXIF Metadata</h2>
+    <p>Generated thumbnail and preview variants strip EXIF GPS coordinates before storage. Original files are stored privately inside Cloudflare R2 and served only through short-lived signed URLs (maximum 15-minute TTL).</p>
+
+    <h2>3. How Data Is Stored & Protected</h2>
+    <p>Metadata and membership permissions live in PostgreSQL (Supabase) with default-deny Row-Level Security. Media binaries live in a private Cloudflare R2 bucket. Folder access is limited to authenticated members who join through a valid invite link. Blocked contributors' uploads are excluded from the blocker's feed.</p>
+
+    <h2>4. Account Deletion & Shared Content</h2>
+    <p>You can request deletion of your account and personal profile data inside the app. Upon deletion:</p>
+    <ul>
+      <li>Your authentication account, email, and personal profile identifiers are deleted.</li>
+      <li>Media you already uploaded to shared folders with other active members is <strong>anonymized</strong> (unlinked from your user ID and shown as “Deleted User”) so the group archive remains intact.</li>
+      <li>If you are the sole remaining member of a folder, that folder and its stored media are scheduled for deletion.</li>
+    </ul>
+
+    <h2>5. Deletion Requests & Trash</h2>
+    <p>Within shared folders, only the folder administrator (owner) can move media to the 24-hour soft-delete Trash or permanently delete it. Contributors may submit a deletion request to the folder admin at any time. Soft-deleted items auto-purge after 24 hours.</p>
+
+    <h2>6. Advertising (Planned Phase 3)</h2>
+    <p>Future free-tier versions may display limited non-blocking ads (e.g., via Google AdMob) to help offset cloud storage costs. When enabled, we will display required consent prompts (Apple App Tracking Transparency on iOS and Google UMP where applicable) and update store Data Safety declarations before release.</p>
+
+    <h2>7. Contact</h2>
+    <p>For privacy inquiries, legal takedown requests, or safety reports, email: <a href="mailto:support@travel-app.invalid">support@travel-app.invalid</a>.</p>
+  </div>
+</body>
+</html>

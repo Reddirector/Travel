@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Travel — Shared Trip Photo & Video Archive</title>
+  <meta name="description" content="Collaborative travel folders with banners, context, and private cloud storage. Early pre-alpha build." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f6f3ed;
+      --surface: #ffffff;
+      --ink: #171614;
+      --muted: #656058;
+      --line: rgba(23, 22, 20, 0.11);
+      --accent: #a63d2b;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-serif: "Newsreader", Georgia, serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .nav-links { display: flex; gap: 20px; font-size: 13.5px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--ink); }
+    .hero { padding: 72px 0 52px; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(38px, 6vw, 58px);
+      font-weight: 500;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      max-width: 16ch;
+      margin-bottom: 20px;
+    }
+    .lead {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 56ch;
+      margin-bottom: 28px;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.14s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin: 28px 0 56px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+    }
+    .card h3 {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      margin-bottom: 6px;
+    }
+    .card p { font-size: 13.5px; color: var(--muted); }
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      margin-bottom: 14px;
+    }
+    .status-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px 24px;
+      margin-bottom: 64px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .status-box strong { color: var(--ink); }
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 28px 0 44px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="index.html">Travel</a>
+      <div class="nav-links">
+        <a href="prototype.html">Prototype</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="eyebrow">Pre-Alpha · Working Codename</div>
+      <h1>Shared folders for trips worth looking back on.</h1>
+      <p class="lead">
+        Most travel photos vanish inside messy camera rolls or compressed chat threads.
+        Travel gives each trip a dedicated folder with a banner, title, description, and private cloud gallery that invited friends can contribute to and watch inside one app.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="prototype.html">Try Interactive Prototype</a>
+        <a class="btn btn-secondary" href="https://github.com/Reddirector/Travel">View Source & Docs</a>
+      </div>
+    </section>
+
+    <div class="grid">
+      <article class="card">
+        <h3>Context-first folders</h3>
+        <p>Every trip keeps its cover banner, dates, and description right above a tight chronological photo and video grid.</p>
+      </article>
+      <article class="card">
+        <h3>Private signed storage</h3>
+        <p>Media lives in a private Cloudflare R2 bucket behind Supabase Row-Level Security and 15-minute signed URLs.</p>
+      </article>
+      <article class="card">
+        <h3>Link-only invites</h3>
+        <p>Admins share expiring, revocable invite links (stored only as SHA-256 hashes) — no phone-number scraping or public feeds.</p>
+      </article>
+      <article class="card">
+        <h3>Clear starter limits</h3>
+        <p>On-device compression keeps uploads fast: 1 GB per folder, up to 3 active folders on the free tier, and 1 min / 50 MB video cap.</p>
+      </article>
+    </div>
+
+    <h2 class="section-title">Current Project Status</h2>
+    <div class="status-box">
+      <p>
+        <strong>Pre-alpha scaffold.</strong> Architecture, Postgres schema with RLS, Supabase Edge Functions, and the Flutter Phase 1 starter app are checked into this repository alongside an interactive browser prototype. Mobile store builds have not been compiled or released yet.
+      </p>
+    </div>
+
+    <footer>
+      <span>© 2026 Travel (working codename) · Built by Aditya Kumar Singh</span>
+      <div style="display:flex; gap:18px;">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms & Conditions</a>
+        <a href="mailto:support@travel-app.invalid">Contact</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

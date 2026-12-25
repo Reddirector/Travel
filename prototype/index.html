@@ -1,0 +1,1420 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Travel — Interactive UI & State Prototype (PROTOTYPE)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-stage: #141416;
+      --paper: #f6f3ed;
+      --surface: #ffffff;
+      --ink: #171614;
+      --ink-muted: #656058;
+      --line: rgba(23, 22, 20, 0.10);
+      --accent: #a63d2b;
+      --accent-soft: #f3e4e0;
+      --ok: #1f6d4c;
+      --ok-soft: #e3f1ea;
+      --warn: #9a5c14;
+      --warn-soft: #f7edde;
+      --viewer-bg: #0b0b0d;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-serif: "Newsreader", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(166, 61, 43, 0.16), transparent 42%),
+        radial-gradient(circle at 80% 80%, rgba(62, 92, 82, 0.18), transparent 45%),
+        var(--bg-stage);
+      color: #efece6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 36px;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Side Control Panel (Prototype State Inspector) */
+    .inspector {
+      width: 320px;
+      max-width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .badge-proto {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f3c4ba;
+      background: rgba(166, 61, 43, 0.28);
+      border: 1px solid rgba(166, 61, 43, 0.5);
+      padding: 4px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .inspector h1 {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .inspector p {
+      font-size: 13px;
+      color: #b7b2a9;
+      line-height: 1.45;
+    }
+
+    .control-group {
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #9e988e;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .segmented button {
+      border: 0;
+      background: transparent;
+      color: #b7b2a9;
+      font: 500 12px var(--font-sans);
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .segmented button.active {
+      background: #f6f3ed;
+      color: #171614;
+      font-weight: 600;
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #d7d2c9;
+    }
+
+    .bar-track {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4b9c7a, #e2a24f 75%, #c84c35);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .log-box {
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 140px;
+      overflow-y: auto;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #b7b2a9;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .log-box span strong { color: #f6f3ed; font-weight: 600; }
+
+    /* Phone Frame */
+    .phone {
+      width: 390px;
+      height: 820px;
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 44px;
+      border: 10px solid #262523;
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .notch {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 110px;
+      height: 26px;
+      background: #141414;
+      border-radius: 999px;
+      z-index: 40;
+    }
+
+    .statusbar {
+      height: 46px;
+      padding: 14px 26px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .screen {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 92px;
+      position: relative;
+    }
+
+    .screen::-webkit-scrollbar { display: none; }
+
+    /* Home Header */
+    .home-header {
+      padding: 10px 20px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .home-header .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .home-header h2 {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.94); }
+
+    /* Quota Strip */
+    .quota-strip {
+      margin: 0 20px 16px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .quota-strip .row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .quota-strip strong { color: var(--ink); font-weight: 600; }
+    .quota-track { height: 6px; background: #e8e3da; border-radius: 999px; overflow: hidden; }
+    .quota-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.25s ease; }
+
+    /* Editorial Trip Cards */
+    .folder-list {
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .trip-card {
+      position: relative;
+      height: 204px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 12px 28px rgba(23, 22, 20, 0.10);
+      transition: transform 0.2s ease;
+    }
+
+    .trip-card:active { transform: scale(0.985); }
+
+    .trip-card .bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .trip-card .scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(12,12,14,0.12) 0%, rgba(12,12,14,0.28) 45%, rgba(12,12,14,0.84) 100%);
+    }
+
+    .trip-card .top-meta {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pill-glass {
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(12, 12, 14, 0.48);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .avatars { display: flex; }
+    .avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      margin-left: -7px;
+    }
+    .avatar:first-child { margin-left: 0; }
+
+    .trip-card .bottom-meta {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      color: #fff;
+    }
+
+    .trip-card h3 {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.08;
+      margin-bottom: 4px;
+    }
+
+    .trip-card .sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.85);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Folder Detail */
+    .detail-hero {
+      position: relative;
+      height: 230px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .detail-hero .bg { position: absolute; inset: 0; }
+    .detail-hero .scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(12,12,14,0.45) 0%, rgba(12,12,14,0.2) 38%, rgba(12,12,14,0.88) 100%);
+    }
+
+    .detail-nav {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      z-index: 5;
+    }
+
+    .glass-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(12,12,14,0.45);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .detail-title {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 16px;
+      color: #fff;
+    }
+
+    .detail-title h2 {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      line-height: 1.08;
+      margin-bottom: 4px;
+    }
+
+    .detail-title p {
+      font-size: 12.5px;
+      color: rgba(255,255,255,0.86);
+      line-height: 1.38;
+    }
+
+    .folder-meta-bar {
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .folder-meta-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .folder-meta-top strong { color: var(--ink); }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 12px 16px;
+      overflow-x: auto;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font: 500 12px var(--font-sans);
+      padding: 7px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tab.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .tab .count-dot {
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    /* Tight 3-Column Grid */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      padding: 0 2px;
+    }
+
+    .tile {
+      position: relative;
+      aspect-ratio: 1 / 1.06;
+      overflow: hidden;
+      cursor: pointer;
+      background: #ded8ce;
+    }
+
+    .tile .art { position: absolute; inset: 0; }
+    .tile .vid-badge {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(12,12,14,0.68);
+      padding: 2px 6px;
+      border-radius: 6px;
+      backdrop-filter: blur(4px);
+    }
+
+    .tile .req-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--warn);
+      padding: 2px 5px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    /* Cards for Requests & Trash */
+    .list-stack { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+    .action-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .action-card .thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .action-card .info { flex: 1; min-width: 0; }
+    .action-card .title { font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .action-card .meta { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+    .action-card .btns { display: flex; gap: 6px; margin-top: 8px; }
+
+    .btn-sm {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      font: 600 11px var(--font-sans);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-sm.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-sm.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+
+    /* Empty State */
+    .empty {
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: absolute;
+      right: 18px;
+      bottom: 24px;
+      height: 52px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      font: 600 14px var(--font-sans);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 26px rgba(166, 61, 43, 0.42);
+      cursor: pointer;
+      z-index: 25;
+      transition: transform 0.14s ease;
+    }
+    .fab:active { transform: scale(0.95); }
+
+    /* Fullscreen Viewer */
+    .viewer {
+      position: absolute;
+      inset: 0;
+      background: var(--viewer-bg);
+      color: #f6f3ed;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      padding-top: 44px;
+    }
+    .viewer.open { display: flex; }
+
+    .viewer-top {
+      padding: 6px 16px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .viewer-canvas {
+      flex: 1;
+      margin: 0 10px;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .viewer-canvas .art { position: absolute; inset: 0; }
+    .play-overlay {
+      position: relative;
+      z-index: 2;
+      width: 62px;
+      height: 62px;
+      border-radius: 999px;
+      background: rgba(12,12,14,0.62);
+      border: 1px solid rgba(255,255,255,0.45);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      backdrop-filter: blur(8px);
+    }
+
+    .viewer-drawer {
+      padding: 16px 18px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .viewer-drawer .caption { font-family: var(--font-serif); font-size: 19px; line-height: 1.25; }
+    .viewer-drawer .meta { font-size: 12px; color: #aaa49b; display: flex; justify-content: space-between; }
+
+    .viewer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .v-btn {
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08);
+      color: #f6f3ed;
+      font: 600 12.5px var(--font-sans);
+      padding: 11px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .v-btn.danger { background: rgba(166, 61, 43, 0.9); border-color: transparent; }
+
+    /* Modal Sheet */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 12, 14, 0.56);
+      z-index: 70;
+      display: none;
+      align-items: flex-end;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 26px 26px 0 0;
+      padding: 18px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 82%;
+      overflow-y: auto;
+    }
+
+    .sheet .handle {
+      width: 40px;
+      height: 4px;
+      background: #d8d2c7;
+      border-radius: 999px;
+      margin: 0 auto 4px;
+    }
+
+    .sheet h3 { font-family: var(--font-serif); font-size: 24px; }
+    .sheet p.note { font-size: 12px; color: var(--ink-muted); line-height: 1.4; }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font: 400 13px var(--font-sans);
+      color: var(--ink);
+    }
+
+    .primary-cta {
+      width: 100%;
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      font: 600 14px var(--font-sans);
+      padding: 13px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .ghost-cta {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      font: 600 13px var(--font-sans);
+      padding: 11px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .qr-box {
+      width: 138px;
+      height: 138px;
+      margin: 4px auto;
+      background:
+        repeating-conic-gradient(#171614 0% 25%, #fff 0% 50%) 0 0 / 23px 23px;
+      border: 8px solid #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.10);
+    }
+
+    .toast {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 56px;
+      background: #171614;
+      color: #f6f3ed;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      z-index: 90;
+      display: none;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.28);
+    }
+    .toast.show { display: block; }
+
+    @media (max-width: 820px) {
+      body { flex-direction: column-reverse; padding: 14px; }
+      .inspector { width: 390px; }
+      .phone { height: 760px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Side Inspector to Test All Locked Rules Live -->
+  <aside class="inspector">
+    <div class="badge-proto">Throwaway UI Prototype</div>
+    <h1>Travel</h1>
+    <p>Interactive prototype enforcing our locked rules: <strong>Cloudflare R2</strong>, <strong>1 GB/folder</strong>, <strong>max 3 active folders</strong>, <strong>1 min / 50 MB video cap</strong>, <strong>admin-only deletion + 24 h trash</strong>, and <strong>link-only invites</strong>.</p>
+
+    <div class="control-group">
+      <div class="control-label">Active Role</div>
+      <div class="segmented">
+        <button id="roleAdminBtn" class="active" onclick="setRole('owner')">Admin (Owner)</button>
+        <button id="roleEditorBtn" onclick="setRole('editor')">Contributor</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">Global R2 Free-Tier Circuit Breaker</div>
+      <div class="metric-row tabular">
+        <span>App-wide used</span>
+        <span id="globalUsedLabel">0 MB / 10 GB</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="globalUsedBar" style="width: 8%"></div>
+      </div>
+      <div class="metric-row" style="font-size:11px; color:#9e988e;">
+        <span>Alert at 8.0 GB</span>
+        <span>Pause at 9.5 GB</span>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">Rule & Event Log</div>
+      <div class="log-box" id="eventLog"></div>
+    </div>
+  </aside>
+
+  <!-- Mobile App Frame -->
+  <main class="phone" aria-label="Travel Mobile Prototype">
+    <div class="notch"></div>
+    <div class="statusbar tabular">
+      <span>9:34</span>
+      <span id="rolePill">OWNER</span>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- Home Screen -->
+    <section class="screen" id="homeScreen">
+      <div class="home-header">
+        <div>
+          <div class="eyebrow">Shared Archive</div>
+          <h2>Trips</h2>
+        </div>
+        <button class="icon-btn" title="New Folder" onclick="openCreateFolderModal()">＋</button>
+      </div>
+
+      <div class="quota-strip">
+        <div class="row tabular">
+          <span>Active folders <strong id="folderCountLabel">2 / 3</strong></span>
+          <span>Pool <strong id="ownerPoolLabel">612 MB / 2.0 GB</strong></span>
+        </div>
+        <div class="quota-track">
+          <div class="quota-fill" id="ownerPoolBar" style="width: 30%"></div>
+        </div>
+      </div>
+
+      <div class="folder-list" id="folderList"></div>
+    </section>
+
+    <!-- Folder Detail Screen -->
+    <section class="screen" id="folderScreen" style="display:none; padding-top:0;">
+      <div class="detail-hero">
+        <div class="bg" id="detailBg"></div>
+        <div class="scrim"></div>
+        <div class="detail-nav">
+          <button class="glass-btn" onclick="goHome()" aria-label="Back">←</button>
+          <div style="display:flex; gap:8px;">
+            <button class="glass-btn" onclick="openInviteModal()" aria-label="Invite Link">🔗</button>
+            <button class="glass-btn" onclick="openFolderMenu()" aria-label="More">⋯</button>
+          </div>
+        </div>
+        <div class="detail-title">
+          <h2 id="detailTitle"></h2>
+          <p id="detailDesc"></p>
+        </div>
+      </div>
+
+      <div class="folder-meta-bar">
+        <div class="folder-meta-top tabular">
+          <span id="detailStats"></span>
+          <span>Quota: <strong id="detailQuotaLabel"></strong></span>
+        </div>
+        <div class="quota-track">
+          <div class="quota-fill" id="detailQuotaBar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="tabs" id="detailTabs"></div>
+      <div id="detailContent"></div>
+    </section>
+
+    <button class="fab" id="uploadFab" onclick="openUploadModal()">＋ Upload</button>
+
+    <!-- Fullscreen Media Viewer -->
+    <div class="viewer" id="viewer">
+      <div class="viewer-top">
+        <button class="glass-btn" onclick="closeViewer()" aria-label="Close">✕</button>
+        <div style="display:flex; gap:8px;">
+          <button class="glass-btn" onclick="reportItem()" aria-label="Report">⚑</button>
+          <button class="glass-btn" onclick="blockUploader()" aria-label="Block">⊘</button>
+        </div>
+      </div>
+      <div class="viewer-canvas">
+        <div class="art" id="viewerArt"></div>
+        <div class="play-overlay" id="viewerPlay" style="display:none;">▶</div>
+      </div>
+      <div class="viewer-drawer">
+        <div class="caption" id="viewerCaption"></div>
+        <div class="meta tabular">
+          <span id="viewerAuthor"></span>
+          <span id="viewerSize"></span>
+        </div>
+        <div class="viewer-actions" id="viewerActions"></div>
+      </div>
+    </div>
+
+    <!-- Reusable Bottom Sheet Modal -->
+    <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+      <div class="sheet" id="modalSheet"></div>
+    </div>
+  </main>
+
+  <script>
+    // In-memory state (PROTOTYPE — no persistence)
+    const state = {
+      role: "owner", // 'owner' | 'editor'
+      currentFolderId: null,
+      activeTab: "all", // 'all' | 'photo' | 'video' | 'requests' | 'trash'
+      viewingMediaId: null,
+      blockedUsers: new Set(),
+      maxActiveFolders: 3,
+      ownerMaxBytesMB: 2048,
+      globalPauseMB: 9728,
+      folders: [
+        {
+          id: "spiti",
+          title: "Spiti Valley",
+          desc: "Six days across Kunzum Pass, Chandratal nights, and cold mountain tea.",
+          dates: "Oct 12 – 17, 2026",
+          quotaMB: 1024,
+          gradient: "linear-gradient(145deg, #2d4c5b 0%, #7d5b49 52%, #d19b66 100%)",
+          members: [
+            { name: "Adi", color: "#a63d2b", role: "owner" },
+            { name: "Rohan", color: "#2d5f5d", role: "editor" },
+            { name: "Meera", color: "#755284", role: "editor" },
+          ],
+          inviteToken: { hash: "a94f3c...8e21", uses: 3, maxUses: 20, expires: "7 days" },
+        },
+        {
+          id: "goa",
+          title: "South Goa",
+          desc: "Monsoon scooter loops, quiet beaches, and late seafood dinners.",
+          dates: "Aug 3 – 7, 2026",
+          quotaMB: 1024,
+          gradient: "linear-gradient(145deg, #1d3c47 0%, #3d7570 55%, #d6b27c 100%)",
+          members: [
+            { name: "Adi", color: "#a63d2b", role: "owner" },
+            { name: "Kabir", color: "#3d5a80", role: "editor" },
+          ],
+          inviteToken: { hash: "7c12be...4f90", uses: 2, maxUses: 20, expires: "7 days" },
+        },
+      ],
+      media: [
+        { id: "m1", folderId: "spiti", type: "photo", caption: "Sunrise over Key Monastery before the buses arrived.", uploader: "Adi", sizeMB: 0.4, date: "Oct 13", art: "linear-gradient(160deg,#304352,#d7a671)" },
+        { id: "m2", folderId: "spiti", type: "video", durationSec: 42, caption: "Wind howling near Kunzum Pass.", uploader: "Rohan", sizeMB: 34.0, date: "Oct 14", art: "linear-gradient(160deg,#1f2f38,#58798a,#c9b49a)" },
+        { id: "m3", folderId: "spiti", type: "photo", caption: "Chandratal reflection at 6:10 AM.", uploader: "Meera", sizeMB: 0.35, date: "Oct 15", art: "linear-gradient(160deg,#1b3b4b,#4d8b9e,#e0d6c2)" },
+        { id: "m4", folderId: "spiti", type: "photo", caption: "Maggi stop after 40 km of gravel.", uploader: "Rohan", sizeMB: 0.3, date: "Oct 15", art: "linear-gradient(160deg,#5b3a29,#c4743f,#f0c27b)" },
+        { id: "m5", folderId: "spiti", type: "video", durationSec: 55, caption: "Prayer flags at Kaza ridge.", uploader: "Adi", sizeMB: 44.0, date: "Oct 16", art: "linear-gradient(160deg,#8c2f2f,#d9822b,#2e5d7a)" },
+        { id: "m6", folderId: "spiti", type: "photo", caption: "Stars over our camp tent.", uploader: "Meera", sizeMB: 0.4, date: "Oct 16", art: "linear-gradient(160deg,#0f172a,#1e3a5f,#6c7a89)" },
+        { id: "m7", folderId: "goa", type: "photo", caption: "Palolem right after the rain stopped.", uploader: "Adi", sizeMB: 0.35, date: "Aug 4", art: "linear-gradient(160deg,#1c4b57,#5c969e,#e7d4b5)" },
+        { id: "m8", folderId: "goa", type: "video", durationSec: 38, caption: "Ferry crossing at sunset.", uploader: "Kabir", sizeMB: 29.0, date: "Aug 5", art: "linear-gradient(160deg,#3d2b3d,#c95f44,#f2be7e)" },
+      ],
+      deletionRequests: [
+        { id: "r1", folderId: "spiti", mediaId: "m4", requestedBy: "Rohan", reason: "Accidental blur, uploaded a sharper copy." },
+      ],
+      trash: [], // { media, deletedAtLabel }
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function log(msg) {
+      const box = $("eventLog");
+      const el = document.createElement("span");
+      const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      el.innerHTML = `<strong>${t}</strong> ${msg}`;
+      box.prepend(el);
+    }
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function folderUsedMB(folderId) {
+      const active = state.media.filter((m) => m.folderId === folderId).reduce((s, m) => s + m.sizeMB, 0);
+      const trashed = state.trash.filter((x) => x.media.folderId === folderId).reduce((s, x) => s + x.media.sizeMB, 0);
+      return +(active + trashed).toFixed(1);
+    }
+
+    function totalUsedMB() {
+      return +state.folders.reduce((s, f) => s + folderUsedMB(f.id), 0).toFixed(1);
+    }
+
+    function setRole(role) {
+      state.role = role;
+      $("roleAdminBtn").classList.toggle("active", role === "owner");
+      $("roleEditorBtn").classList.toggle("active", role === "editor");
+      $("rolePill").textContent = role === "owner" ? "OWNER" : "CONTRIBUTOR";
+      log(`Switched active role to <strong>${role}</strong>.`);
+      render();
+    }
+
+    function renderHome() {
+      const used = totalUsedMB();
+      $("globalUsedLabel").textContent = `${used} MB / 10 GB`;
+      $("globalUsedBar").style.width = `${Math.min(100, (used / 10240) * 100)}%`;
+
+      $("folderCountLabel").textContent = `${state.folders.length} / ${state.maxActiveFolders}`;
+      $("ownerPoolLabel").textContent = `${used} MB / ${(state.ownerMaxBytesMB / 1024).toFixed(1)} GB`;
+      $("ownerPoolBar").style.width = `${Math.min(100, (used / state.ownerMaxBytesMB) * 100)}%`;
+
+      $("folderList").innerHTML = state.folders.map((f) => {
+        const count = state.media.filter((m) => m.folderId === f.id && !state.blockedUsers.has(m.uploader)).length;
+        const usedF = folderUsedMB(f.id);
+        const avatars = f.members.map((m) => `<span class="avatar" style="background:${m.color}">${m.name[0]}</span>`).join("");
+        return `
+          <div class="trip-card" onclick="openFolder('${f.id}')">
+            <div class="bg" style="background:${f.gradient}"></div>
+            <div class="scrim"></div>
+            <div class="top-meta">
+              <span class="pill-glass tabular">${usedF} MB / 1 GB</span>
+              <div class="avatars">${avatars}</div>
+            </div>
+            <div class="bottom-meta">
+              <h3>${f.title}</h3>
+              <div class="sub tabular">
+                <span>${f.dates}</span>
+                <span>${count} items</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openFolder(id) {
+      state.currentFolderId = id;
+      state.activeTab = "all";
+      render();
+    }
+
+    function goHome() {
+      state.currentFolderId = null;
+      render();
+    }
+
+    function renderFolder() {
+      const f = state.folders.find((x) => x.id === state.currentFolderId);
+      if (!f) return goHome();
+
+      $("detailBg").style.background = f.gradient;
+      $("detailTitle").textContent = f.title;
+      $("detailDesc").textContent = f.desc;
+
+      const visible = state.media.filter((m) => m.folderId === f.id && !state.blockedUsers.has(m.uploader));
+      const usedF = folderUsedMB(f.id);
+      $("detailStats").textContent = `${f.members.length} contributors · ${visible.length} items`;
+      $("detailQuotaLabel").textContent = `${usedF} MB / 1 GB`;
+      $("detailQuotaBar").style.width = `${Math.min(100, (usedF / f.quotaMB) * 100)}%`;
+
+      const reqCount = state.deletionRequests.filter((r) => r.folderId === f.id).length;
+      const trashCount = state.trash.filter((t) => t.media.folderId === f.id).length;
+
+      const tabs = [
+        { key: "all", label: "All" },
+        { key: "photo", label: "Photos" },
+        { key: "video", label: "Videos" },
+      ];
+      if (state.role === "owner") {
+        tabs.push({ key: "requests", label: "Requests", count: reqCount });
+        tabs.push({ key: "trash", label: "24h Trash", count: trashCount });
+      }
+
+      $("detailTabs").innerHTML = tabs.map((t) => `
+        <button class="tab ${state.activeTab === t.key ? "active" : ""}" onclick="state.activeTab='${t.key}'; renderFolder();">
+          ${t.label}${t.count ? ` <span class="count-dot tabular">${t.count}</span>` : ""}
+        </button>
+      `).join("");
+
+      const container = $("detailContent");
+
+      if (state.activeTab === "requests") {
+        const reqs = state.deletionRequests.filter((r) => r.folderId === f.id);
+        if (!reqs.length) {
+          container.innerHTML = `<div class="empty">No pending deletion requests. Contributors can request removals from any photo or video.</div>`;
+          return;
+        }
+        container.innerHTML = `<div class="list-stack">` + reqs.map((r) => {
+          const m = state.media.find((x) => x.id === r.mediaId);
+          if (!m) return "";
+          return `
+            <div class="action-card">
+              <div class="thumb" style="background:${m.art}"></div>
+              <div class="info">
+                <div class="title">${m.caption}</div>
+                <div class="meta">Requested by <strong>${r.requestedBy}</strong> · "${r.reason}"</div>
+                <div class="btns">
+                  <button class="btn-sm primary" onclick="approveRequest('${r.id}')">Approve → Trash</button>
+                  <button class="btn-sm" onclick="ignoreRequest('${r.id}')">Ignore</button>
+                </div>
+              </div>
+            </div>`;
+        }).join("") + `</div>`;
+        return;
+      }
+
+      if (state.activeTab === "trash") {
+        const items = state.trash.filter((t) => t.media.folderId === f.id);
+        if (!items.length) {
+          container.innerHTML = `<div class="empty">Trash is empty. Soft-deleted items stay here for 24 hours before auto-purge.</div>`;
+          return;
+        }
+        container.innerHTML = `<div class="list-stack">` + items.map((t) => `
+          <div class="action-card">
+            <div class="thumb" style="background:${t.media.art}"></div>
+            <div class="info">
+              <div class="title">${t.media.caption}</div>
+              <div class="meta tabular">${t.media.sizeMB} MB · Auto-purges in 24h</div>
+              <div class="btns">
+                <button class="btn-sm ok" onclick="restoreTrash('${t.media.id}')">Restore</button>
+                <button class="btn-sm primary" onclick="hardDelete('${t.media.id}')">Delete Permanently</button>
+              </div>
+            </div>
+          </div>
+        `).join("") + `</div>`;
+        return;
+      }
+
+      let filtered = visible;
+      if (state.activeTab === "photo") filtered = visible.filter((m) => m.type === "photo");
+      if (state.activeTab === "video") filtered = visible.filter((m) => m.type === "video");
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty">Nothing here yet. Tap <strong>+ Upload</strong> to add compressed photos or short videos.</div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="media-grid">` + filtered.map((m) => {
+        const hasReq = state.deletionRequests.some((r) => r.mediaId === m.id);
+        return `
+          <div class="tile" onclick="openViewer('${m.id}')">
+            <div class="art" style="background:${m.art}"></div>
+            ${hasReq ? `<span class="req-badge">Del Req</span>` : ""}
+            ${m.type === "video" ? `<span class="vid-badge tabular">▶ 0:${String(m.durationSec).padStart(2, "0")}</span>` : ""}
+          </div>`;
+      }).join("") + `</div>`;
+    }
+
+    function render() {
+      const inFolder = Boolean(state.currentFolderId);
+      $("homeScreen").style.display = inFolder ? "none" : "block";
+      $("folderScreen").style.display = inFolder ? "block" : "none";
+      $("uploadFab").style.display = inFolder ? "inline-flex" : "none";
+      renderHome();
+      if (inFolder) renderFolder();
+    }
+
+    // Viewer
+    function openViewer(mediaId) {
+      const m = state.media.find((x) => x.id === mediaId);
+      if (!m) return;
+      state.viewingMediaId = mediaId;
+      $("viewerArt").style.background = m.art;
+      $("viewerPlay").style.display = m.type === "video" ? "flex" : "none";
+      $("viewerCaption").textContent = m.caption;
+      $("viewerAuthor").textContent = `${m.uploader} · ${m.date}`;
+      $("viewerSize").textContent = `${m.sizeMB} MB (${m.type === "video" ? `1080p compressed · ${m.durationSec}s` : "WebP"})`;
+
+      const actions = $("viewerActions");
+      if (state.role === "owner") {
+        actions.innerHTML = `
+          <button class="v-btn" onclick="showToast('Saved original to device gallery')">Save to Phone</button>
+          <button class="v-btn danger" onclick="moveToTrash('${m.id}')">Move to 24h Trash</button>
+        `;
+      } else {
+        const requested = state.deletionRequests.some((r) => r.mediaId === m.id);
+        actions.innerHTML = `
+          <button class="v-btn" onclick="showToast('Saved original to device gallery')">Save to Phone</button>
+          <button class="v-btn danger" ${requested ? "disabled" : ""} onclick="requestDeletion('${m.id}')">
+            ${requested ? "Request Pending" : "Request Deletion"}
+          </button>
+        `;
+      }
+      $("viewer").classList.add("open");
+    }
+
+    function closeViewer() {
+      $("viewer").classList.remove("open");
+      state.viewingMediaId = null;
+    }
+
+    function moveToTrash(mediaId) {
+      const idx = state.media.findIndex((m) => m.id === mediaId);
+      if (idx === -1) return;
+      const [item] = state.media.splice(idx, 1);
+      state.trash.unshift({ media: item });
+      state.deletionRequests = state.deletionRequests.filter((r) => r.mediaId !== mediaId);
+      closeViewer();
+      showToast("Moved to 24h Trash. Quota frees on permanent delete.");
+      log(`Admin moved <strong>${item.caption}</strong> to 24h Trash.`);
+      render();
+    }
+
+    function requestDeletion(mediaId) {
+      const m = state.media.find((x) => x.id === mediaId);
+      if (!m) return;
+      state.deletionRequests.push({
+        id: "r" + Date.now(),
+        folderId: m.folderId,
+        mediaId: m.id,
+        requestedBy: "Contributor",
+        reason: "Requested removal from viewer",
+      });
+      closeViewer();
+      showToast("Deletion request sent to folder admin (ADR-010).");
+      log(`Contributor sent <strong>DeletionRequest</strong> for "${m.caption}".`);
+      render();
+    }
+
+    function approveRequest(reqId) {
+      const r = state.deletionRequests.find((x) => x.id === reqId);
+      if (!r) return;
+      moveToTrash(r.mediaId);
+    }
+
+    function ignoreRequest(reqId) {
+      state.deletionRequests = state.deletionRequests.filter((x) => x.id !== reqId);
+      showToast("Deletion request ignored.");
+      log("Admin ignored a DeletionRequest.");
+      render();
+    }
+
+    function restoreTrash(mediaId) {
+      const idx = state.trash.findIndex((t) => t.media.id === mediaId);
+      if (idx === -1) return;
+      const [item] = state.trash.splice(idx, 1);
+      state.media.unshift(item.media);
+      showToast("Restored to folder.");
+      log(`Restored <strong>${item.media.caption}</strong> from Trash.`);
+      render();
+    }
+
+    function hardDelete(mediaId) {
+      const idx = state.trash.findIndex((t) => t.media.id === mediaId);
+      if (idx === -1) return;
+      const [item] = state.trash.splice(idx, 1);
+      showToast(`Permanently deleted. Freed ${item.media.sizeMB} MB.`);
+      log(`Hard-deleted <strong>${item.media.caption}</strong> from R2 + DB.`);
+      render();
+    }
+
+    function reportItem() {
+      showToast("Report submitted to moderation_reports (Guideline 1.2).");
+      log("User filed a <strong>ModerationReport</strong>.");
+    }
+
+    function blockUploader() {
+      const m = state.media.find((x) => x.id === state.viewingMediaId);
+      if (!m) return;
+      if (m.uploader === "Adi") { showToast("Cannot block yourself."); return; }
+      state.blockedUsers.add(m.uploader);
+      closeViewer();
+      showToast(`Blocked ${m.uploader}. Their uploads are hidden immediately.`);
+      log(`Blocked contributor <strong>${m.uploader}</strong> (user_blocks).`);
+      render();
+    }
+
+    // Modals
+    function openModal(html) {
+      $("modalSheet").innerHTML = `<div class="handle"></div>${html}`;
+      $("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() { $("modalBackdrop").classList.remove("open"); }
+
+    function openCreateFolderModal() {
+      if (state.folders.length >= state.maxActiveFolders) {
+        showToast("Free tier limit reached: max 3 active folders.");
+        log("Blocked folder creation: <strong>max 3 active folders</strong>.");
+        return;
+      }
+      openModal(`
+        <h3>New Trip Folder</h3>
+        <p class="note">Free tier includes up to 3 active folders (1 GB max per folder).</p>
+        <div class="field"><label>Folder Title</label><input id="newFolderTitle" placeholder="e.g. Jaipur Weekend" maxlength="80" /></div>
+        <div class="field"><label>Description</label><textarea id="newFolderDesc" rows="2" placeholder="One line to anchor the memories..." maxlength="500"></textarea></div>
+        <button class="primary-cta" onclick="createFolder()">Create Folder</button>
+        <button class="ghost-cta" onclick="closeModal()">Cancel</button>
+      `);
+    }
+
+    function createFolder() {
+      const title = $("newFolderTitle").value.trim() || "New Trip";
+      const desc = $("newFolderDesc").value.trim() || "Shared trip archive.";
+      state.folders.unshift({
+        id: "f" + Date.now(),
+        title,
+        desc,
+        dates: "Dec 2026",
+        quotaMB: 1024,
+        gradient: "linear-gradient(145deg, #3c3b5c 0%, #8f5656 58%, #e0a972 100%)",
+        members: [{ name: "Adi", color: "#a63d2b", role: "owner" }],
+        inviteToken: { hash: Math.random().toString(16).slice(2, 8) + "...9c41", uses: 0, maxUses: 20, expires: "7 days" },
+      });
+      closeModal();
+      showToast(`Created "${title}"`);
+      log(`Created folder <strong>${title}</strong> (${state.folders.length}/3).`);
+      render();
+    }
+
+    function openUploadModal() {
+      openModal(`
+        <h3>Upload to Folder</h3>
+        <p class="note">Photos compress to WebP on-device. Starter video cap: <strong>max 1 min / 50 MB (1080p)</strong>. Only folder admin can delete after upload.</p>
+        <div class="field">
+          <label>Media Type</label>
+          <select id="upType">
+            <option value="photo">Photo (WebP ~0.35 MB)</option>
+            <option value="video_ok">Short Video — 45s (34 MB compressed)</option>
+            <option value="video_big">Oversized Video — 2m 10s (88 MB — test cap!)</option>
+          </select>
+        </div>
+        <div class="field"><label>Caption / Context</label><input id="upCaption" placeholder="Where was this taken?" /></div>
+        <button class="primary-cta" onclick="submitUpload()">Compress & Upload</button>
+        <button class="ghost-cta" onclick="closeModal()">Cancel</button>
+      `);
+    }
+
+    function submitUpload() {
+      const f = state.folders.find((x) => x.id === state.currentFolderId);
+      const t = $("upType").value;
+      const caption = $("upCaption").value.trim() || "Shared moment from the trip.";
+
+      if (t === "video_big") {
+        closeModal();
+        showToast("Blocked: starter tier caps videos at 1 min / 50 MB.");
+        log("Rejected upload: exceeded <strong>Q5 1 min / 50 MB cap</strong>.");
+        return;
+      }
+
+      const sizeMB = t === "photo" ? 0.35 : 34.0;
+      if (folderUsedMB(f.id) + sizeMB > f.quotaMB) {
+        closeModal();
+        showToast("409 QUOTA_EXCEEDED: folder is full (1 GB).");
+        log("Rejected upload: <strong>409 QUOTA_EXCEEDED</strong>.");
+        return;
+      }
+
+      state.media.unshift({
+        id: "m" + Date.now(),
+        folderId: f.id,
+        type: t === "photo" ? "photo" : "video",
+        durationSec: t === "photo" ? 0 : 45,
+        caption,
+        uploader: state.role === "owner" ? "Adi" : "Rohan",
+        sizeMB,
+        date: "Today",
+        art: t === "photo"
+          ? "linear-gradient(155deg,#2b5876,#4e4376,#d19b66)"
+          : "linear-gradient(155deg,#614385,#516395,#c87c5d)",
+      });
+      closeModal();
+      showToast(`Uploaded via presigned R2 PUT (${sizeMB} MB).`);
+      log(`Uploaded <strong>${t === "photo" ? "WebP photo" : "1080p video"}</strong> (${sizeMB} MB) to ${f.title}.`);
+      render();
+    }
+
+    function openInviteModal() {
+      const f = state.folders.find((x) => x.id === state.currentFolderId);
+      openModal(`
+        <h3>Invite via Link</h3>
+        <p class="note">Link-only MVP (<strong>ADR-009</strong>). DB stores only SHA-256 hash <code>${f.inviteToken.hash}</code>.</p>
+        <div class="qr-box" aria-label="Invite QR placeholder"></div>
+        <div class="metric-row tabular" style="color:var(--ink-muted); font-size:12px;">
+          <span>Expires in <strong>${f.inviteToken.expires}</strong></span>
+          <span>Uses <strong>${f.inviteToken.uses} / ${f.inviteToken.maxUses}</strong></span>
+        </div>
+        <button class="primary-cta" onclick="showToast('Invite link copied!'); log('Copied invite link for <strong>${f.title}</strong>.'); closeModal();">Copy Link</button>
+        ${state.role === "owner" ? `<button class="ghost-cta" onclick="showToast('Old token revoked, new hash generated.'); fRevoke(); closeModal();">Revoke & Regenerate</button>` : ""}
+      `);
+    }
+
+    function fRevoke() {
+      const f = state.folders.find((x) => x.id === state.currentFolderId);
+      f.inviteToken.hash = Math.random().toString(16).slice(2, 8) + "...e1b2";
+      f.inviteToken.uses = 0;
+      log(`Revoked old invite token for <strong>${f.title}</strong>.`);
+    }
+
+    function openFolderMenu() {
+      const f = state.folders.find((x) => x.id === state.currentFolderId);
+      openModal(`
+        <h3>${f.title}</h3>
+        <p class="note">Export downloads media straight from signed R2 GET URLs (no server ZIP timeout). Blocked users: ${state.blockedUsers.size}.</p>
+        <button class="primary-cta" onclick="showToast('Prepared signed export URLs for download.'); log('Export triggered for <strong>${f.title}</strong>.'); closeModal();">Export All Media</button>
+        <button class="ghost-cta" onclick="state.blockedUsers.clear(); showToast('Cleared blocked contributors.'); render(); closeModal();">Clear Blocked Users</button>
+      `);
+    }
+
+    // Boot
+    log("Prototype initialized in memory.");
+    render();
+  </script>
+</body>
+</html>
