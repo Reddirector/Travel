@@ -73,12 +73,12 @@
 
 ### ADR-006: Video Quality, On-Device Compression & Per-Folder / Per-Owner Quotas
 - **Status:** `ACCEPTED` (Owner finalized 2026-12-25)
-- **Decision:** Apply **on-device compression** (photos to WebP/JPEG variants; videos compressed to 1080p before upload) and enforce deterministic server-side quotas to prevent folder-spam abuse and stay within Cloudflare R2's 10 GB/mo free tier:
-  - **1 GB max per folder** (prevents individual contributors getting trapped under admin-only deletion `ADR-010`).
-  - **Max 3 active folders per free `owner_id`**.
-  - **2 GB total cap per free `owner_id`** across all owned folders.
+- **Decision:** Apply **on-device compression** (1440 px WebP photos; 1080p compressed videos; **no raw originals on free tier**) and enforce deterministic server-side quotas to stretch Cloudflare R2's 10 GB/mo free tier across ~40 owners (~160–200 users):
+  - **250 MB max per folder** (prevents individual contributors getting trapped under admin-only deletion `ADR-010`).
+  - **Max 2 active folders per free `owner_id`**.
+  - **Video cap:** **max 15 s / 15 MB (compressed)** per video on the free tier.
   - **Daily rate limit** on `/upload/init` (e.g., 100 photos / 10 videos per user per day).
-  - **Global R2 circuit breaker:** alert at **8 GB**, pause new free uploads at **9.5 GB** until upgraded or covered by ad revenue (`ADR-011`).
+  - **Global R2 circuit breaker:** alert at **8 GB**, pause new free uploads at **9.5 GB**.
 
 ### ADR-007: Relationship to Vault Sky
 - **Status:** `ACCEPTED` (Owner finalized 2026-12-25)
@@ -100,13 +100,14 @@
   1. **Apple Guideline 5.1.1(v):** Apps supporting account creation *must* let users delete their account and associated personal data inside the app. A "no delete without admin approval" waiver does **not** override Apple's account-deletion rule or statutory privacy laws (GDPR / India DPDP Act 2023).
   2. **Mitigation option before launch:** Keep admin-only deletion for *routine folder moderation*, while giving uploaders a separate "Remove from app / Delete account" escape hatch or automatic legal takedown path for non-consensual/personal imagery.
 
-### ADR-011: Short Ad Integration for Cost Recovery (Non-Blocking Placements)
-- **Status:** `ACCEPTED` (Owner decision, 2026-12-25; deferred to Phase 3 — Store Readiness)
-- **Decision:** Integrate lightweight ads (e.g., Google AdMob) at natural, non-destructive pause points (e.g., after batch upload completes or between folder switches) to help offset Cloudflare R2 and Supabase costs while keeping the app free to use.
+### ADR-011: Day-1 AdMob Monetization (Frequency-Capped; Subscriptions Deferred)
+- **Status:** `ACCEPTED` (Owner finalized 2026-12-25)
+- **Decision:** Integrate **AdMob** from launch to build a buffer for R2 overage (`~₹90/mo` per 50 GB). Subscriptions and paid Trip Packs are **deferred** until real usage justifies them.
 - **Guardrails:**
-  - Never trigger interstitial ads during active upload commits, inside the `Report`/`Block` moderation flow, or mid-video playback.
-  - Include required privacy consent disclosures (ATT prompt on iOS, Google UMP consent in EEA/applicable regions) and Data Safety declarations.
-  - **Economics caveat:** Low early-stage traffic / India eCPM (~₹40–₹120 per 1,000 interstitial impressions) offsets variable R2 costs per user, not fixed Supabase Pro (`$25/mo`) bills at launch.
+  - **App Open Ad:** max **1 per 4-hour cooldown**, skippable after **5 seconds** (never after returning from camera/photo picker).
+  - **Post-Upload Interstitial:** optional short ad after a batch upload completes.
+  - Never block active upload commits, mid-video playback, or Report/Block flows.
+  - Include iOS ATT prompt + Google UMP consent + Data Safety declarations before store release.
 
 ---
 

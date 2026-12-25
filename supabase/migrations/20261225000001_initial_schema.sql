@@ -41,7 +41,7 @@ create table public.folders (
   banner_key      text,
   trip_start_date date,
   trip_end_date   date,
-  quota_bytes     bigint not null default 1073741824 check (quota_bytes > 0), -- 1 GB
+  quota_bytes     bigint not null default 262144000 check (quota_bytes > 0), -- 250 MB free tier
   used_bytes      bigint not null default 0 check (used_bytes >= 0),
   created_at      timestamptz not null default timezone('utc', now()),
   updated_at      timestamptz not null default timezone('utc', now()),
@@ -71,8 +71,8 @@ begin
       and deleted_at is null
       and id <> coalesce(new.id, '00000000-0000-0000-0000-000000000000'::uuid);
 
-    if active_count >= 3 then
-      raise exception 'Free tier allows at most 3 active folders per owner';
+    if active_count >= 2 then
+      raise exception 'Free tier allows at most 2 active folders per owner';
     end if;
   end if;
   return new;
@@ -143,9 +143,9 @@ create table public.media_items (
   blurhash         text,
   width            int check (width > 0),
   height           int check (height > 0),
-  duration_ms      int check (duration_ms >= 0 and (media_type <> 'video' or duration_ms <= 60000)), -- Q5: 1 min starter cap
+  duration_ms      int check (duration_ms >= 0 and (media_type <> 'video' or duration_ms <= 15000)), -- 15 s free cap
   captured_at      timestamptz,
-  size_bytes       bigint not null check (size_bytes > 0 and (media_type <> 'video' or size_bytes <= 52428800)), -- Q5: 50 MB starter cap
+  size_bytes       bigint not null check (size_bytes > 0 and (media_type <> 'video' or size_bytes <= 15728640)), -- 15 MB free cap
   created_at       timestamptz not null default timezone('utc', now()),
   updated_at       timestamptz not null default timezone('utc', now()),
   deleted_at       timestamptz, -- Q4: 24h soft-delete trash before permanent purge

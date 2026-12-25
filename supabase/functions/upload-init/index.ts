@@ -5,8 +5,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2.47.0";
 import { R2StorageAdapter, MIN_MULTIPART_BYTES } from "../_shared/storage_adapter.ts";
 
-const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // 50 MB (Q5)
-const MAX_VIDEO_DURATION_MS = 60_000;     // 60 s (Q5)
+const MAX_VIDEO_BYTES = 15 * 1024 * 1024; // 15 MB free cap (ADR-006)
+const MAX_VIDEO_DURATION_MS = 15_000;     // 15 s free cap (ADR-006)
 const MULTIPART_THRESHOLD_BYTES = 10 * 1024 * 1024; // 10 MB
 
 interface UploadInitBody {

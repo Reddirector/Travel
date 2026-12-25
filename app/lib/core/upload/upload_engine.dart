@@ -4,9 +4,9 @@ import 'package:crypto/crypto.dart';
 import 'package:uuid/uuid.dart';
 import '../models/domain.dart';
 
-/// Starter tier caps (Q5 & ADR-006)
-const int kMaxVideoBytes = 50 * 1024 * 1024; // 50 MB compressed
-const int kMaxVideoDurationMs = 60000;       // 60 s
+/// Free tier caps (ADR-006)
+const int kMaxVideoBytes = 15 * 1024 * 1024; // 15 MB compressed
+const int kMaxVideoDurationMs = 15000;       // 15 s
 
 /// Deep module seam for resilient background uploads (SYSTEM_DESIGN_GUIDEBOOK.md §6.2).
 /// Hides SHA-256 hashing, on-device compression, presigned PUT / multipart uploads,
@@ -66,7 +66,7 @@ class LocalUploadEngine implements UploadEngine {
 
     // Enforce Q5 video duration cap early before hashing/compressing.
     if (mediaType == MediaType.video && (durationMs ?? 0) > kMaxVideoDurationMs) {
-      _transition(id, UploadState.failed, error: 'Starter tier caps videos at 1 minute.');
+      _transition(id, UploadState.failed, error: 'Free tier caps videos at 15 seconds.');
       return id;
     }
 
@@ -79,7 +79,7 @@ class LocalUploadEngine implements UploadEngine {
 
     final sizeBytes = await file.length();
     if (mediaType == MediaType.video && sizeBytes > kMaxVideoBytes) {
-      _transition(id, UploadState.failed, error: 'Compressed video exceeds 50 MB starter cap.');
+      _transition(id, UploadState.failed, error: 'Compressed video exceeds 15 MB free cap.');
       return id;
     }
 

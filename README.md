@@ -1,4 +1,4 @@
-# Travel
+# HUI
 
 > Collaborative trip photo and video archive for Android and iOS. *(Working codename — rename before store launch.)*
 
@@ -9,7 +9,7 @@ Not yet compiled into Android/iOS store binaries — see [Verification Status](#
 
 ## Why This Exists
 
-Most trip photos vanish into unstructured camera rolls or get dumped into group chats where compression ruins them and context disappears. **Travel** organizes each trip into a shared **Folder** with a cover banner, title, description, and a chronological media grid that invited contributors can upload to and view directly inside the app.
+Most trip photos vanish into unstructured camera rolls or get dumped into group chats where compression ruins them and context disappears. **HUI** organizes each trip into a shared **Folder** with a cover banner, title, description, and a chronological media grid that invited contributors can upload to and view directly inside the app.
 
 ## Architecture
 

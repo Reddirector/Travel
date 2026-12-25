@@ -25,6 +25,7 @@ class Folder {
     required this.title,
     this.description,
     this.bannerKey,
+    this.bannerAsset,
     this.tripStartDate,
     this.tripEndDate,
     required this.quotaBytes,
@@ -39,6 +40,7 @@ class Folder {
   final String title;
   final String? description;
   final String? bannerKey;
+  final String? bannerAsset;
   final DateTime? tripStartDate;
   final DateTime? tripEndDate;
   final int quotaBytes;
@@ -60,6 +62,7 @@ class MediaItem {
     required this.uploaderName,
     required this.mediaType,
     this.caption,
+    this.assetPath,
     this.blurhash,
     this.durationMs,
     required this.sizeBytes,
@@ -74,6 +77,7 @@ class MediaItem {
   final String uploaderName;
   final MediaType mediaType;
   final String? caption;
+  final String? assetPath;
   final String? blurhash;
   final int? durationMs;
   final int sizeBytes;
